@@ -18,6 +18,12 @@ jobs:
           DIR=$(dirname "$(find extracted -maxdepth 2 -name gradlew | head -1)")
           cp -a "$DIR"/. .
           chmod +x gradlew
+      - name: Allow GLB loading
+        run: |
+          FILE=$(find app/src -name MainActivity.kt | head -1)
+          sed -i 's/allowFileAccess = false/allowFileAccess = true/' "$FILE"
+          sed -i 's/allowContentAccess = false/allowContentAccess = true\n                        allowFileAccessFromFileURLs = true\n                        allowUniversalAccessFromFileURLs = true/' "$FILE"
+          grep -n "allow" "$FILE"
       - name: Generate debug keystore
         run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Build debug APK
