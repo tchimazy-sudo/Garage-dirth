@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  push:
+    paths: ["project.zip"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Unzip project
+        run: |
+          unzip -o project.zip -d extracted
+          DIR=$(dirname "$(find extracted -maxdepth 2 -name gradlew | head -1)")
+          cp -a "$DIR"/. .
+          chmod +x gradlew
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: garage-death-arena-apk
+          path: app/build/outputs/apk/debug/*.apk
